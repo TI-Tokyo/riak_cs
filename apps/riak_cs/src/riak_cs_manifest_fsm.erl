@@ -1,7 +1,7 @@
 %% ---------------------------------------------------------------------
 %%
 %% Copyright (c) 2007-2013 Basho Technologies, Inc.  All Rights Reserved,
-%%               2021, 2022 TI Tokyo    All Rights Reserved.
+%%               2021-2026 TI Tokyo    All Rights Reserved.
 %%
 %% This file is provided to you under the Apache License,
 %% Version 2.0 (the "License"); you may not use this file
@@ -352,7 +352,7 @@ get_and_delete(RcPid, UUID, Bucket, Key, Vsn) ->
                                       ObjectToWrite0, UpdatedManifests, Bucket),
                     PutTimeout = riak_cs_config:put_manifest_timeout(),
                     riak_cs_pbc:put(manifest_pbc(RcPid), ObjectToWrite,
-                                    PutTimeout, [riakc, put_manifest])
+                                    put_options(), PutTimeout, [riakc, put_manifest])
             end;
         {error, notfound} ->
             ok
@@ -385,7 +385,7 @@ get_and_update(RcPid, WrappedManifests, Bucket, Key, ObjVsn) ->
                               ObjectToWrite0, WrappedManifests, Bucket),
             Timeout = riak_cs_config:put_manifest_timeout(),
             PutResult = riak_cs_pbc:put(manifest_pbc(RcPid), ObjectToWrite,
-                                        Timeout, [riakc, put_manifest]),
+                                        put_options(), Timeout, [riakc, put_manifest]),
             {PutResult, undefined, undefined}
     end.
 
@@ -426,7 +426,7 @@ update(RcPid, OldManifests, OldRiakObject, WrappedManifests, Bucket) ->
         case riak_cs_manifest_utils:overwritten_UUIDs(NewManiAdded) of
             [] ->
                 Timeout = riak_cs_config:put_manifest_timeout(),
-                riak_cs_pbc:put(manifest_pbc(RcPid), ObjectToWrite, [return_body],
+                riak_cs_pbc:put(manifest_pbc(RcPid), ObjectToWrite, [return_body | put_options()],
                                 Timeout, [riakc, put_manifest]);
             OverwrittenUUIDs ->
                 riak_cs_gc:gc_specific_manifests(OverwrittenUUIDs,
@@ -451,7 +451,7 @@ update_from_previous_read(RcPid, RiakObject, Bucket, PreviousManifests, NewManif
     %% anything to make sure
     %% this call succeeded
     Timeout = riak_cs_config:put_manifest_timeout(),
-    riak_cs_pbc:put(manifest_pbc(RcPid), NewRiakObject, [],
+    riak_cs_pbc:put(manifest_pbc(RcPid), NewRiakObject, put_options(),
                     Timeout, [riakc, put_manifest]).
 
 update_md_with_multipart_2i(RiakObject, WrappedManifests, Bucket) ->
@@ -477,6 +477,16 @@ merge_dicts([MD|MDs]) ->
     lists:foldl(fun(D, DMerged) ->
                         dict:merge(Pick1, D, DMerged)
                 end, MD, MDs).
+
+put_options() ->
+    case riak_cs_config:get_env(riak_cs, manifest_flush_put, off) of
+        A when A =:= all;
+               A =:= backend;
+               A =:= one ->
+            [{sync_on_write, A}];
+        _ ->
+            []
+    end.
 
 %% ===================================================================
 %% Test API

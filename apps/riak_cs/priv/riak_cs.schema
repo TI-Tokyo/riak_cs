@@ -592,6 +592,21 @@
 }.
 
 
+%% @doc Whether to include `sync_on_write` option in calls to
+%% riakc:put when writing data blocks.
+{mapping, "riakc.block.flush_put", "riak_cs.block_flush_put", [
+  {default, off},
+  {datatype, {enum, [off, all, backend, one]}}
+]}.
+
+%% @doc Whether to include `sync_on_write` option in calls to
+%% riakc:put when writing manifests.
+{mapping, "riakc.manifest.flush_put", "riak_cs.manifest_flush_put", [
+  {default, off},
+  {datatype, {enum, [off, all, backend, one]}}
+]}.
+
+
 %% == Supercluster aka Multi-bug Support ==
 
 %% @doc IP and port for supercluster members.  Specify one member for

@@ -533,8 +533,15 @@ do_put_block(FullBucket, FullKey, VClock, Value, MD, RcPid, StatsKey, FailFun) -
     RiakObject = riakc_obj:set_vclock(
             riakc_obj:update_metadata(RiakObject0, MD), VClock),
     Timeout = riak_cs_config:put_block_timeout(),
+    PutOptions =
+        case riak_cs_config:get_env(riak_cs, block_flush_put, off) of
+            A when A =:= all; A =:= backend; A =:= one ->
+                [{sync_on_write, A} | pw_one_options()];
+            _ ->
+                pw_one_options()
+        end,
     case riak_cs_pbc:put(block_pbc(RcPid), RiakObject,
-                         pw_one_options(), Timeout, StatsKey) of
+                         PutOptions, Timeout, StatsKey) of
         ok ->
             ok;
         Else ->
