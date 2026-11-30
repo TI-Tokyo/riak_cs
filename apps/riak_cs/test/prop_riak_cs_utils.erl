@@ -49,7 +49,7 @@ proper_test_() ->
 %% ====================================================================
 
 prop_md5() ->
-    _ = crypto:start(),
+    _ = application:start(crypto),
     ?FORALL(Bin, gen_bin(),
             crypto:hash(md5, Bin) == riak_cs_utils:md5(Bin)).
 

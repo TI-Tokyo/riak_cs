@@ -117,7 +117,7 @@ illegal_char_REs() ->
     {BinRE, StrRE}.
 
 encode_decode_test() ->
-    crypto:start(),
+    application:start(crypto),
     % Make sure Rand is at least twice as long as the highest count, but
     % because we're depleting the entropy pool don't go overboard!
     RandLen = 2050,
