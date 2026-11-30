@@ -1,10 +1,26 @@
 # Riak CS 3.2.7 Release Notes
 
-Released December xx, 2026.
+![Riak CS Status](https://github.com/TI-Tokyo/riak_cs/actions/workflows/erlang.yml/badge.svg?branch=develop)
+
+Released December  1, 2026.
 
 ## Changes
 
-* Uplift to otp-28 & dependencies to latest version.
+### User-visible changes
+
+* Two new configuration parameters: `riakc.block.flush_put` and
+  `riakc.manifest.flush_put`, setting the `sync_on_write` option in
+  calls to riakc:put when writing data blocks and manifests,
+  respectively.  It is `off` by default, with other possible values
+  `all`, `one` and `backend`.
+* Uplift to otp-28. Packages are now provided in otp-26 and otp-28
+  flavours.
+
+### Other changes
+
+* Rebar3 is updated to version 3.28.0.
+* Incorporate code from esaml that we need and use in riak_cs, and
+  drop esaml as a dependency.
 
 
 # Riak CS 3.2.6 Release Notes
