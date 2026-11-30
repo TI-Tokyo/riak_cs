@@ -345,37 +345,38 @@ build_nsinfo_test() ->
 
 key_load_test() ->
     start_ets(),
-    KeyPath = "../test/selfsigned_key.pem",
+    KeyPath = "apps/esaml/test/selfsigned_key.pem",
     Key = load_private_key(KeyPath),
+    io:format("Key: ~p\n", [Key]),
     ?assertEqual([{KeyPath, Key}], ets:lookup(esaml_privkey_cache, KeyPath)).
 
 key_import_test() ->
     start_ets(),
-    {ok, EncodedKey} = file:read_file("../test/selfsigned_key.pem"),
+    {ok, EncodedKey} = file:read_file("apps/esaml/test/selfsigned_key.pem"),
     Key = import_private_key(EncodedKey, my_key),
     ?assertEqual([{my_key, Key}], ets:lookup(esaml_privkey_cache, my_key)).
 
 bad_key_load_test() ->
     start_ets(),
-    KeyPath = "../test/bad_data.pem",
+    KeyPath = "apps/esaml/test/bad_data.pem",
     ?assertException(error, {badmatch, []}, load_private_key(KeyPath)),
     ?assertEqual([], ets:lookup(esaml_privkey_cache, KeyPath)).
 
 cert_load_test() ->
     start_ets(),
-    CertPath = "../test/selfsigned.pem",
+    CertPath = "apps/esaml/test/selfsigned.pem",
     Cert = load_certificate(CertPath),
     ?assertEqual([{CertPath, [Cert]}], ets:lookup(esaml_certbin_cache, CertPath)).
 
 cert_import_test() ->
     start_ets(),
-    {ok, EncodedCert} = file:read_file("../test/selfsigned.pem"),
+    {ok, EncodedCert} = file:read_file("apps/esaml/test/selfsigned.pem"),
     Cert = import_certificate(EncodedCert, my_cert),
     ?assertEqual([{my_cert, [Cert]}], ets:lookup(esaml_certbin_cache, my_cert)).
 
 bad_cert_load_test() ->
     start_ets(),
-    CertPath = "../test/bad_data.pem",
+    CertPath = "apps/esaml/test/bad_data.pem",
     ?assertException(error, {badmatch, []}, load_certificate(CertPath)),
     ?assertEqual([{CertPath, []}], ets:lookup(esaml_certbin_cache, CertPath)).
 
