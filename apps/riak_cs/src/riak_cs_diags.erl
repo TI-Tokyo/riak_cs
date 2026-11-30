@@ -64,8 +64,12 @@ print_manifest(Bucket, Key, Vsn, Uuid) when is_list(Uuid) ->
     print_manifest(Bucket, Key, Vsn, mochihex:to_bin(Uuid));
 print_manifest(Bucket, Key, Vsn, Uuid) ->
     Manifests = gen_server:call(?MODULE, {get_manifests, Bucket, Key, Vsn}),
-    {ok, Manifest} = orddict:find(Uuid, Manifests),
-    io:format("\n~s", [pr(Manifest)]).
+    case orddict:find(Uuid, Manifests) of
+        {ok, Manifest} ->
+            io:format("\n~s", [pr(Manifest)]);
+        error ->
+            io:format("\nbad_manifest", [])
+    end.
 
 -spec pr(tuple()) -> iolist().
 pr(Record) ->
