@@ -79,7 +79,7 @@ rpc() {
 # and returns (prints) a flattened text structure of configuration settings.
 
 make_app_epaths () {
-    ERTS_VER=$(cd ${PLATFORM_BASE_DIR} && ls -d erts-*)
+    ERTS_VER=$(cd ${PLATFORM_BASE_DIR} && ls -1rd erts-* | head -n1)
     ERTS_PATH="${PLATFORM_BASE_DIR}/$ERTS_VER/bin"
     $ERTS_PATH/escript $cs_lib_dir/app_epath.escript "$1"
 }
